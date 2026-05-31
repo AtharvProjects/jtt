@@ -60,7 +60,7 @@ export default function AppLayout() {
       <aside className="w-72 flex-shrink-0 glass-sidebar flex flex-col pt-14 relative z-40 transition-all duration-300">
         <div className="px-8 pb-8">
           <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-400">
-            TMS Pro
+            JTT
           </h1>
           <p className="text-sm text-muted-foreground mt-1">Logistics & Transport</p>
         </div>

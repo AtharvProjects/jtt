@@ -55,7 +55,7 @@ export default function Parties() {
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [isSendingWA, setIsSendingWA] = useState(false);
 
-  const systemCompanyName = localStorage.getItem('companyName') || 'TMS Logistics Pro';
+  const systemCompanyName = localStorage.getItem('companyName') || 'JTT';
   const systemCompanySub = localStorage.getItem('companySub') || 'Reliable Cargo & Transportation Services';
   const systemCompanyGst = localStorage.getItem('companyGst') || '27GTA12345Z678';
   const systemCompanyAddr = localStorage.getItem('companyAddr') || 'Mumbai, Maharashtra';
@@ -131,7 +131,7 @@ export default function Parties() {
 
   const handleWhatsAppReminder = async (party: Party) => {
     if (!party.phone) { alert(t('No phone number registered for this party.')); return; }
-    const text = `Dear ${party.companyName},\n\nThis is a friendly reminder from TMS Logistics regarding an outstanding balance of Rs. ${party.outstandingBalance.toLocaleString('en-IN')} on your account.\n\nPlease arrange for the settlement at your earliest convenience.\n\nThank you!`;
+    const text = `Dear ${party.companyName},\n\nThis is a friendly reminder from JTT regarding an outstanding balance of Rs. ${party.outstandingBalance.toLocaleString('en-IN')} on your account.\n\nPlease arrange for the settlement at your earliest convenience.\n\nThank you!`;
     if (window.electronAPI?.whatsapp) {
       const isConnected = localStorage.getItem('whatsappConnected') === 'true';
       if (isConnected) {

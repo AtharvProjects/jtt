@@ -1,15 +1,18 @@
 import { app, BrowserWindow, ipcMain, shell, session, dialog } from 'electron'
 import path from 'path'
-import { PrismaClient } from '@prisma/client'
+import pkg_prisma from '@prisma/client'
+const { PrismaClient } = pkg_prisma;
 import fs from 'fs'
 import QRCode from 'qrcode'
 import pkg from 'whatsapp-web.js'
 import { fileURLToPath } from 'url'
+import { machineIdSync } from 'node-machine-id'
+import crypto from 'crypto'
 const { Client, LocalAuth, MessageMedia } = pkg
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const logPath = path.join('/Users/ashitosh/Downloads/tms-desktop', 'electron-debug.log');
+const logPath = path.join(app.getPath('userData'), 'electron-debug.log');
 fs.writeFileSync(logPath, '--- Electron Debug Log Start ---\n');
 function logToFile(...args: any[]) {
   const msg = '[INFO] ' + args.map(arg => {
@@ -37,7 +40,7 @@ ipcMain.handle('app:backup', async (event) => {
       const relativePath = process.env.DATABASE_URL.replace('file:', '');
       dbPath = path.resolve(relativePath);
     } else {
-      dbPath = path.join(app.getPath('userData'), 'tms-database.db');
+      dbPath = path.join(app.getPath('userData'), 'jtt-database.db');
     }
 
     if (!fs.existsSync(dbPath)) {
@@ -46,7 +49,7 @@ ipcMain.handle('app:backup', async (event) => {
 
     const { filePath, canceled } = await dialog.showSaveDialog(window, {
       title: 'Export Database Backup',
-      defaultPath: path.join(app.getPath('downloads'), 'tms_backup.db'),
+      defaultPath: path.join(app.getPath('downloads'), 'jtt_backup.db'),
       filters: [
         { name: 'SQLite Database', extensions: ['db', 'sqlite'] }
       ]
@@ -76,7 +79,7 @@ ipcMain.handle('app:restore', async (event) => {
       const relativePath = process.env.DATABASE_URL.replace('file:', '');
       dbPath = path.resolve(relativePath);
     } else {
-      dbPath = path.join(app.getPath('userData'), 'tms-database.db');
+      dbPath = path.join(app.getPath('userData'), 'jtt-database.db');
     }
 
     const { filePaths, canceled } = await dialog.showOpenDialog(window, {
@@ -113,17 +116,36 @@ ipcMain.handle('app:restore', async (event) => {
   }
 });
 
+// Use environment variable during dev
+const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
+
+// --- Setup Database ---
+const dbPath = path.join(app.getPath('userData'), 'jtt-database.db');
+const dbTemplatePath = isDev 
+  ? path.join(__dirname, '../prisma/template.db')
+  : path.join(process.resourcesPath, 'prisma', 'template.db');
+
+if (!fs.existsSync(dbPath) || fs.statSync(dbPath).size === 0) {
+  try {
+    if (fs.existsSync(dbTemplatePath)) {
+      logToFile('[Main] Copying database template to userData');
+      fs.copyFileSync(dbTemplatePath, dbPath);
+    } else {
+      logToFile('[Main] Warning: Database template not found at ' + dbTemplatePath);
+    }
+  } catch (error) {
+    errorToFile('[Main] Failed to copy database template:', error);
+  }
+}
+
 // Initialize Prisma
 const prisma = new PrismaClient({
   datasources: {
     db: {
-      url: process.env.DATABASE_URL || `file:${path.join(app.getPath('userData'), 'tms-database.db')}`
+      url: process.env.DATABASE_URL || `file:${dbPath}`
     }
   }
 })
-
-// Use environment variable during dev
-const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
 
 let mainWindow: BrowserWindow | null = null
 
@@ -131,11 +153,12 @@ async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    titleBarStyle: 'hiddenInset', // macOS traffic lights
-    vibrancy: 'under-window', // macOS glass effect
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', // macOS traffic lights
+    vibrancy: process.platform === 'darwin' ? 'under-window' : undefined, // macOS glass effect
     visualEffectState: 'active',
-    transparent: true,
+    transparent: process.platform === 'darwin',
     backgroundColor: '#00000000',
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,
@@ -157,7 +180,48 @@ async function createWindow() {
   }
 }
 
-app.whenReady().then(createWindow)
+const LICENSE_SECRET = 'JTT_SECURE_LICENSE_KEY_2026_!@#$';
+
+function verifyLicense() {
+  if (isDev) return true; // Skip license check in development mode
+  
+  try {
+    const hwId = machineIdSync({ original: true });
+    const expectedKey = crypto.createHmac('sha256', LICENSE_SECRET).update(hwId).digest('hex');
+    
+    // Check next to executable first, then check in userData folder
+    const exeDir = path.dirname(app.getPath('exe'));
+    const licensePath = path.join(exeDir, 'license.key');
+    const fallbackLicensePath = path.join(app.getPath('userData'), 'license.key');
+    
+    let keyProvided = '';
+    if (fs.existsSync(licensePath)) {
+      keyProvided = fs.readFileSync(licensePath, 'utf8').trim();
+    } else if (fs.existsSync(fallbackLicensePath)) {
+      keyProvided = fs.readFileSync(fallbackLicensePath, 'utf8').trim();
+    }
+    
+    if (keyProvided !== expectedKey) {
+      dialog.showErrorBox(
+        'Product Activation Required',
+        `No valid license found.\n\nPlease send this Hardware ID to your vendor to receive a license.key file:\n\n${hwId}\n\nPlace the license.key file in the same folder as the executable.`
+      );
+      app.quit();
+      return false;
+    }
+    return true;
+  } catch (err: any) {
+    dialog.showErrorBox('Activation Error', 'Failed to verify license: ' + err.message);
+    app.quit();
+    return false;
+  }
+}
+
+app.whenReady().then(() => {
+  if (verifyLicense()) {
+    createWindow()
+  }
+})
 
 app.on('window-all-closed', async () => {
   await prisma.$disconnect()
@@ -209,6 +273,19 @@ let whatsappClient: Client | null = null;
 let whatsappStatus = 'disconnected'; // 'disconnected', 'loading', 'qr_ready', 'connected'
 let lastQrDataUrl = '';
 
+function getChromePath() {
+  const paths = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
+  ];
+  for (const p of paths) {
+    if (fs.existsSync(p)) return p;
+  }
+  return undefined; // Let puppeteer try to find its own if none found
+}
+
 function getClient(): Client {
   if (!whatsappClient) {
     // Determine where to store session data
@@ -219,9 +296,13 @@ function getClient(): Client {
       authStrategy: new LocalAuth({
         dataPath: authPath
       }),
+      webVersionCache: {
+        type: 'none'
+      },
       puppeteer: {
         headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-accelerated-2d-canvas', '--no-first-run', '--no-zygote', '--single-process', '--disable-gpu']
+        executablePath: getChromePath(),
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-accelerated-2d-canvas', '--no-first-run', '--no-zygote', '--disable-gpu']
       }
     });
 
@@ -292,6 +373,10 @@ ipcMain.handle('whatsapp:init', async () => {
     logToFile('[Main] client.initialize() returned.');
   } catch (error) {
     errorToFile('[Main] Failed to init whatsapp client:', error);
+    if (whatsappClient) {
+      try { await whatsappClient.destroy(); } catch(e) {}
+      whatsappClient = null;
+    }
     whatsappStatus = 'disconnected';
     lastQrDataUrl = '';
     mainWindow?.webContents.send('whatsapp:status', 'disconnected');

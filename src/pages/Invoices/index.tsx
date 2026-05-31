@@ -47,7 +47,7 @@ export default function Invoices() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   // System Config
-  const systemCompanyName = localStorage.getItem('companyName') || 'TMS Logistics Pro';
+  const systemCompanyName = localStorage.getItem('companyName') || 'JTT';
   const systemCompanySub = localStorage.getItem('companySub') || 'Reliable Cargo & Transportation Services';
   const systemCompanyGst = localStorage.getItem('companyGst') || '27GTA12345Z678';
   const systemCompanyAddr = localStorage.getItem('companyAddr') || 'Mumbai, Maharashtra';

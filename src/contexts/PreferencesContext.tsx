@@ -19,20 +19,20 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   const [density, setDensityState] = useState<Density>('comfortable');
 
   useEffect(() => {
-    const savedLang = localStorage.getItem('tms_language') as Language;
-    const savedDensity = localStorage.getItem('tms_density') as Density;
+    const savedLang = localStorage.getItem('jtt_language') as Language;
+    const savedDensity = localStorage.getItem('jtt_density') as Density;
     if (savedLang) setLanguageState(savedLang);
     if (savedDensity) setDensityState(savedDensity);
   }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem('tms_language', lang);
+    localStorage.setItem('jtt_language', lang);
   };
 
   const setDensity = (d: Density) => {
     setDensityState(d);
-    localStorage.setItem('tms_density', d);
+    localStorage.setItem('jtt_density', d);
     if (d === 'compact') {
       document.body.classList.add('compact-mode');
     } else {

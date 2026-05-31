@@ -11,7 +11,7 @@ import { usePreferences } from '@/contexts/PreferencesContext'
 export default function Settings() {
   const { t } = usePreferences();
   // Company state loaded from localStorage
-  const [companyName, setCompanyName] = useState('TMS Logistics Pro')
+  const [companyName, setCompanyName] = useState('JTT')
   const [companySub, setCompanySub] = useState('Reliable Cargo & Transportation Services')
   const [companyGst, setCompanyGst] = useState('27GTA12345Z678')
   const [companyAddr, setCompanyAddr] = useState('Mumbai, Maharashtra')
@@ -70,7 +70,7 @@ export default function Settings() {
       const testPhone = window.prompt(t("Enter phone number to send test message (with country code, e.g. 919876543210):"))
       if (testPhone) {
         try {
-          const res = await window.electronAPI.whatsapp.send(testPhone, t("Hello! This is a test message from your TMS Logistics Pro WhatsApp connection. It is successfully connected!"))
+          const res = await window.electronAPI.whatsapp.send(testPhone, t("Hello! This is a test message from your JTT WhatsApp connection. It is successfully connected!"))
           if (res && res.error) {
             alert(t("Error sending test message: ") + res.error)
           } else {
@@ -291,7 +291,7 @@ export default function Settings() {
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       className="bg-background/50 border-white/10 h-12 text-base"
-                      placeholder={t('e.g. TMS Logistics Pro')}
+                      placeholder={t('e.g. JTT')}
                       required
                     />
                   </div>

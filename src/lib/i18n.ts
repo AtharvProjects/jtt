@@ -105,7 +105,7 @@ type TranslationKey =
   | 'Trip Details:' | 'Vehicle:' | 'Material:' | 'Weight:' | 'Description of Service' | 'Billing Type'
   | 'Transportation Freight Charges' | 'From ' | 'Bank Details:' | 'Subtotal:' | 'GST:' | 'Shortage Ded.:' | 'Damage Ded.:'
   | 'Total:' | 'Balance Due:' | 'Authorized Signatory' | 'System Settings' | 'Settings saved successfully!'
-  | 'Company Profile Settings' | 'Company Registered Name' | 'e.g. TMS Logistics Pro' | 'Company Tagline / Subtitle'
+  | 'Company Profile Settings' | 'Company Registered Name' | 'e.g. JTT' | 'Company Tagline / Subtitle'
   | 'e.g. Reliable Transport Solutions' | 'Company GSTIN No.' | 'e.g. 27GTA12345Z678' | 'Registered Office Address'
   | 'e.g. Mumbai, Maharashtra' | 'Save Company Info' | 'Theme Settings' | 'Toggle between light and dark display preferences.'
   | 'Light Mode' | 'Dark Mode' | 'WhatsApp Gateway Link' | 'Connected' | 'Starting...' | 'Disconnected'
@@ -119,7 +119,7 @@ type TranslationKey =
   | 'Diesel Refill Records' | 'Recorded Expenses' | 'Generated Invoices' | 'Backup & Restore'
   | 'Export all transactions, fleet logs, and accounts into a database backup file, or restore from an existing backup to retrieve your data.'
   | 'Backup Database' | 'Restore Database' | 'Enter phone number to send test message (with country code, e.g. 919876543210):'
-  | 'Hello! This is a test message from your TMS Logistics Pro WhatsApp connection. It is successfully connected!'
+  | 'Hello! This is a test message from your JTT WhatsApp connection. It is successfully connected!'
   | 'Error sending test message: ' | 'Test message sent successfully!' | 'Failed to send test message: '
   | 'Backup functionality is only available in the desktop application.' | 'Backup file saved successfully at:\n'
   | 'Failed to save backup: ' | 'Error creating backup: ' | 'Restore functionality is only available in the desktop application.'
@@ -698,7 +698,7 @@ export const translations: Record<string, Record<string, string>> = {
     'Settings saved successfully!': 'Settings saved successfully!',
     'Company Profile Settings': 'Company Profile Settings',
     'Company Registered Name': 'Company Registered Name',
-    'e.g. TMS Logistics Pro': 'e.g. TMS Logistics Pro',
+    'e.g. JTT': 'e.g. JTT',
     'Company Tagline / Subtitle': 'Company Tagline / Subtitle',
     'e.g. Reliable Transport Solutions': 'e.g. Reliable Transport Solutions',
     'Company GSTIN No.': 'Company GSTIN No.',
@@ -748,7 +748,7 @@ export const translations: Record<string, Record<string, string>> = {
     'Backup Database': 'Backup Database',
     'Restore Database': 'Restore Database',
     'Enter phone number to send test message (with country code, e.g. 919876543210):': 'Enter phone number to send test message (with country code, e.g. 919876543210):',
-    'Hello! This is a test message from your TMS Logistics Pro WhatsApp connection. It is successfully connected!': 'Hello! This is a test message from your TMS Logistics Pro WhatsApp connection. It is successfully connected!',
+    'Hello! This is a test message from your JTT WhatsApp connection. It is successfully connected!': 'Hello! This is a test message from your JTT WhatsApp connection. It is successfully connected!',
     'Error sending test message: ': 'Error sending test message: ',
     'Test message sent successfully!': 'Test message sent successfully!',
     'Failed to send test message: ': 'Failed to send test message: ',
@@ -1333,7 +1333,7 @@ export const translations: Record<string, Record<string, string>> = {
     'Settings saved successfully!': 'सेटिंग्ज यशस्वीरित्या जतन केल्या!',
     'Company Profile Settings': 'कंपनी प्रोफाइल सेटिंग्ज',
     'Company Registered Name': 'कंपनीचे नोंदणीकृत नाव',
-    'e.g. TMS Logistics Pro': 'उदा. TMS लॉजिस्टिक प्रो',
+    'e.g. JTT': 'उदा. JTT',
     'Company Tagline / Subtitle': 'कंपनी टॅगलाइन / उपशीर्षक',
     'e.g. Reliable Transport Solutions': 'उदा. विश्वसनीय वाहतूक उपाय',
     'Company GSTIN No.': 'कंपनी GSTIN क्र.',
@@ -1383,7 +1383,7 @@ export const translations: Record<string, Record<string, string>> = {
     'Backup Database': 'डेटाबेस बॅकअप घ्या',
     'Restore Database': 'डेटाबेस पुनर्संचयित करा',
     'Enter phone number to send test message (with country code, e.g. 919876543210):': 'चाचणी संदेश पाठवण्यासाठी फोन नंबर प्रविष्ट करा (देशाच्या कोडसह, उदा. 919876543210):',
-    'Hello! This is a test message from your TMS Logistics Pro WhatsApp connection. It is successfully connected!': 'नमस्कार! तुमच्या TMS लॉजिस्टिक प्रो WhatsApp कनेक्शनवरून हा चाचणी संदेश आहे. हे यशस्वीरित्या जोडले गेले आहे!',
+    'Hello! This is a test message from your JTT WhatsApp connection. It is successfully connected!': 'नमस्कार! तुमच्या JTT WhatsApp कनेक्शनवरून हा चाचणी संदेश आहे. हे यशस्वीरित्या जोडले गेले आहे!',
     'Error sending test message: ': 'चाचणी संदेश पाठवताना त्रुटी: ',
     'Test message sent successfully!': 'चाचणी संदेश यशस्वीरित्या पाठवला!',
     'Failed to send test message: ': 'चाचणी संदेश पाठवण्यात अयशस्वी: ',

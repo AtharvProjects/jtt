@@ -452,8 +452,8 @@ if (typeof window !== 'undefined' && !window.electronAPI) {
 
   // Initialize store databases if empty
   const initDb = (key: string, data: any) => {
-    if (!localStorage.getItem(`tms_db_${key}`)) {
-      localStorage.setItem(`tms_db_${key}`, JSON.stringify(data));
+    if (!localStorage.getItem(`jtt_db_${key}`)) {
+      localStorage.setItem(`jtt_db_${key}`, JSON.stringify(data));
     }
   };
 
@@ -467,12 +467,12 @@ if (typeof window !== 'undefined' && !window.electronAPI) {
 
   // Helper to read database from localStorage
   const readDb = (key: string): any[] => {
-    return JSON.parse(localStorage.getItem(`tms_db_${key}`) || '[]');
+    return JSON.parse(localStorage.getItem(`jtt_db_${key}`) || '[]');
   };
 
   // Helper to write database to localStorage
   const writeDb = (key: string, data: any[]) => {
-    localStorage.setItem(`tms_db_${key}`, JSON.stringify(data));
+    localStorage.setItem(`jtt_db_${key}`, JSON.stringify(data));
   };
 
   // Populate relationship objects dynamically to mimic Prisma returns
