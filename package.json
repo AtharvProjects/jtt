@@ -18,11 +18,19 @@
       "output": "jtt-release"
     },
     "win": {
+      "icon": "build/icon.png",
       "target": [
         "nsis",
         "portable"
       ]
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "AtharvProjects",
+        "repo": "jtt"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
@@ -63,6 +71,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.3.0",
     "dotenv": "^17.4.2",
+    "electron-updater": "^6.8.3",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.16.0",
     "node-machine-id": "^1.1.12",

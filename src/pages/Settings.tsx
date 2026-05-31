@@ -64,6 +64,17 @@ export default function Settings() {
     }
   }
 
+  const handleHardReset = async () => {
+    if (window.electronAPI?.whatsapp?.hardReset) {
+      if (window.confirm(t("Are you sure? This will completely clear the WhatsApp cache. Use this if WhatsApp is stuck or not sending messages."))) {
+        await window.electronAPI.whatsapp.hardReset()
+        setWhatsappConnected(false)
+        localStorage.setItem('whatsappConnected', 'false')
+        window.location.reload()
+      }
+    }
+  }
+
   const handleSendTestMessage = async () => {
     setTestSent(true)
     if (window.electronAPI?.whatsapp) {
@@ -450,6 +461,14 @@ export default function Settings() {
                       {t('Disconnect Phone')}
                     </Button>
                   </div>
+                  <Button 
+                    type="button" 
+                    variant="ghost"
+                    onClick={handleHardReset}
+                    className="w-full h-8 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 mt-2"
+                  >
+                    {t('Engine Stuck? Hard Reset Cache')}
+                  </Button>
                 </div>
               ) : (
                 <div className="grid md:grid-cols-2 gap-6 items-center">
@@ -486,7 +505,7 @@ export default function Settings() {
                         <Button
                           type="button"
                           variant="ghost"
-                          onClick={handleDisconnectWA}
+                          onClick={handleHardReset}
                           className="w-full h-8 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10"
                         >
                           {t('Cancel / Reset if stuck')}

@@ -19,6 +19,7 @@ interface Window {
       send: (phone: string, text: string) => Promise<{ success: boolean; error: string | null }>;
       sendMedia: (args: { phone: string, caption?: string, base64Data: string, mimetype: string, filename: string }) => Promise<{ success: boolean; error: string | null }>;
       disconnect: () => Promise<void>;
+      hardReset: () => Promise<{ success: boolean }>;
       onQr: (callback: (qr: string) => void) => () => void;
       onStatus: (callback: (status: string) => void) => () => void;
     };

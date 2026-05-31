@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     sendMedia: (args: { phone: string, caption?: string, base64Data: string, mimetype: string, filename: string }) => 
       ipcRenderer.invoke('whatsapp:sendMedia', args),
     disconnect: () => ipcRenderer.invoke('whatsapp:disconnect'),
+    hardReset: () => ipcRenderer.invoke('whatsapp:hardReset'),
     onQr: (callback: (qr: string) => void) => {
       const listener = (_: any, qr: string) => callback(qr);
       ipcRenderer.on('whatsapp:qr', listener);

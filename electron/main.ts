@@ -8,6 +8,7 @@ import pkg from 'whatsapp-web.js'
 import { fileURLToPath } from 'url'
 import { machineIdSync } from 'node-machine-id'
 import crypto from 'crypto'
+import { autoUpdater } from 'electron-updater'
 const { Client, LocalAuth, MessageMedia } = pkg
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -220,6 +221,13 @@ function verifyLicense() {
 app.whenReady().then(() => {
   if (verifyLicense()) {
     createWindow()
+    if (!isDev) {
+      try {
+        autoUpdater.checkForUpdatesAndNotify()
+      } catch (e) {
+        logToFile('[Main] AutoUpdater Error:', e)
+      }
+    }
   }
 })
 
@@ -425,6 +433,34 @@ ipcMain.handle('whatsapp:disconnect', async () => {
   whatsappStatus = 'disconnected';
   lastQrDataUrl = '';
   mainWindow?.webContents.send('whatsapp:status', 'disconnected');
+});
+
+ipcMain.handle('whatsapp:hardReset', async () => {
+  logToFile('[Main] whatsapp:hardReset called.');
+  if (whatsappClient) {
+    try { await whatsappClient.destroy(); } catch (e) {}
+    whatsappClient = null;
+  }
+  
+  const authPath = path.join(app.getPath('userData'), '.wwebjs_auth');
+  const cachePath = path.join(app.getPath('userData'), '.wwebjs_cache');
+  
+  try {
+    if (fs.existsSync(authPath)) {
+      fs.rmSync(authPath, { recursive: true, force: true });
+    }
+    if (fs.existsSync(cachePath)) {
+      fs.rmSync(cachePath, { recursive: true, force: true });
+    }
+    logToFile('[Main] Deleted .wwebjs_auth and .wwebjs_cache folders for hard reset.');
+  } catch (err) {
+    logToFile('[Main] Failed to delete whatsapp folders:', err);
+  }
+
+  whatsappStatus = 'disconnected';
+  lastQrDataUrl = '';
+  mainWindow?.webContents.send('whatsapp:status', 'disconnected');
+  return { success: true };
 });
 
 function formatPhoneToId(phone: string) {
